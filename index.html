@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مازن ❤️ أريج</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Amiri:ital,wght@0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, #2b1019 0%, #4a192c 50%, #1f0a12 100%);
+            color: #fff5f7;
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+        }
+
+        /* شاشة الباسورد */
+        #lockScreen {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, #1f0a12 0%, #3d1222 100%);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            text-align: center;
+            transition: opacity 0.6s ease, visibility 0.6s ease;
+        }
+
+        #lockScreen.unlocked {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .lock-box {
+            background: rgba(255, 255, 255, 0.07);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 182, 193, 0.25);
+            border-radius: 28px;
+            padding: 35px 25px;
+            max-width: 380px;
+            width: 100%;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+        }
+
+        .lock-icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+
+        .lock-title {
+            font-family: 'Amiri', serif;
+            font-size: 1.8rem;
+            color: #ffb3c1;
+            margin-bottom: 8px;
+        }
+
+        .lock-hint {
+            font-size: 0.9rem;
+            color: #ffccd5;
+            margin-bottom: 20px;
+            opacity: 0.85;
+        }
+
+        .pass-input {
+            width: 100%;
+            padding: 14px;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 179, 193, 0.4);
+            background: rgba(0, 0, 0, 0.3);
+            color: #fff;
+            font-size: 1.3rem;
+            text-align: center;
+            letter-spacing: 5px;
+            font-family: 'Cairo', sans-serif;
+            margin-bottom: 15px;
+            outline: none;
+        }
+
+        .pass-input:focus {
+            border-color: #ff4d6d;
+        }
+
+        .unlock-btn {
+            width: 100%;
+            background: linear-gradient(45deg, #ff4d6d, #c9184a);
+            color: white;
+            border: none;
+            padding: 12px;
+            font-size: 1.1rem;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 700;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .unlock-btn:active {
+            transform: scale(0.97);
+        }
+
+        .error-msg {
+            color: #ff8fa3;
+            font-size: 0.85rem;
+            margin-top: 10px;
+            min-height: 20px;
+        }
+
+        /* قلوب طايرة */
+        .hearts-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .floating-heart {
+            position: absolute;
+            bottom: -20px;
+            color: rgba(255, 117, 143, 0.3);
+            animation: floatUp linear infinite;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+            20% { opacity: 0.6; }
+            80% { opacity: 0.4; }
+            100% { transform: translateY(-105vh) rotate(360deg); opacity: 0; }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 600px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+            margin-top: 15px;
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 182, 193, 0.2);
+            border-radius: 24px;
+            padding: 25px 20px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .header-title {
+            font-family: 'Amiri', serif;
+            font-size: 2.4rem;
+            color: #ffb3c1;
+            margin-bottom: 5px;
+            text-shadow: 0 2px 10px rgba(255, 117, 143, 0.4);
+        }
+
+        .subtitle {
+            font-size: 0.95rem;
+            color: #ffccd5;
+            margin-bottom: 15px;
+        }
+
+        /* مشغل الأغنية */
+        .music-btn {
+            background: rgba(255, 117, 143, 0.2);
+            border: 1px solid #ff758f;
+            color: #fff;
+            padding: 10px 22px;
+            border-radius: 50px;
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .music-btn:hover {
+            background: rgba(255, 77, 109, 0.4);
+        }
+
+        /* العداد */
+        .section-title {
+            font-size: 1.15rem;
+            color: #ffb3c1;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        .timer-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .time-box {
+            background: rgba(255, 117, 143, 0.15);
+            border: 1px solid rgba(255, 179, 193, 0.25);
+            border-radius: 16px;
+            padding: 12px 5px;
+        }
+
+        .time-number {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #fff;
+            display: block;
+        }
+
+        .time-label {
+            font-size: 0.8rem;
+            color: #ffccd5;
+        }
+
+        /* الرسالة */
+        .highlight-quote {
+            font-family: 'Amiri', serif;
+            font-size: 1.25rem;
+            color: #ffb3c1;
+            text-align: center;
+            margin-bottom: 15px;
+            padding: 12px;
+            background: rgba(255, 117, 143, 0.1);
+            border-radius: 15px;
+            border-right: 3px solid #ff758f;
+        }
+
+        .message-text {
+            font-size: 1.02rem;
+            line-height: 1.9;
+            color: #fff0f3;
+            text-align: right;
+            white-space: pre-line;
+        }
+
+        /* كروت افتحي لما */
+        .open-when-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .envelope-btn {
+            background: rgba(255, 117, 143, 0.15);
+            border: 1px solid rgba(255, 179, 193, 0.3);
+            color: #fff5f7;
+            padding: 14px 10px;
+            border-radius: 16px;
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s;
+        }
+
+        .envelope-btn:hover {
+            background: rgba(255, 77, 109, 0.35);
+            transform: translateY(-2px);
+        }
+
+        .envelope-content {
+            margin-top: 15px;
+            padding: 16px;
+            background: rgba(0, 0, 0, 0.25);
+            border-radius: 16px;
+            border-right: 3px solid #ff4d6d;
+            font-size: 0.98rem;
+            line-height: 1.7;
+            color: #ffe5ec;
+            display: none;
+            text-align: right;
+            animation: fadeIn 0.4s ease;
+        }
+
+        /* كارت الخربشة */
+        .scratch-wrapper {
+            position: relative;
+            width: 100%;
+            height: 150px;
+            margin: 0 auto;
+            border-radius: 18px;
+            overflow: hidden;
+            border: 2px dashed #ff8fa3;
+            user-select: none;
+        }
+
+        .scratch-secret {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, #590d22, #800f2f);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #fff0f3;
+            line-height: 1.6;
+            text-align: center;
+        }
+
+        #scratchCanvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            cursor: crosshair;
+            touch-action: none;
+        }
+
+        /* فقرة الهزار */
+        .joke-box {
+            background: linear-gradient(135deg, rgba(255, 117, 143, 0.18), rgba(201, 24, 74, 0.18));
+            border: 1px dashed #ff8fa3;
+        }
+
+        /* زرار الأسباب */
+        .reasons-btn {
+            background: linear-gradient(45deg, #ff4d6d, #c9184a);
+            color: white;
+            border: none;
+            padding: 13px 26px;
+            font-size: 1.05rem;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 20px rgba(255, 77, 109, 0.4);
+            transition: transform 0.2s;
+        }
+
+        .reasons-btn:active {
+            transform: scale(0.96);
+        }
+
+        .reason-display {
+            margin-top: 15px;
+            min-height: 55px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.08rem;
+            font-weight: 600;
+            color: #ffb3c1;
+            padding: 14px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 16px;
+        }
+
+        .footer {
+            font-size: 0.85rem;
+            color: #ffccd5;
+            opacity: 0.8;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- شاشة الباسورد -->
+    <div id="lockScreen">
+        <div class="lock-box">
+            <div class="lock-icon">🔒❤️</div>
+            <h2 class="lock-title">مكاننا السري</h2>
+            <p class="lock-hint">اكتبي تاريخ بداية حكايتنا (4 أرقام) عشان تدخلي..</p>
+            <input type="password" id="passInput" class="pass-input" maxlength="4" placeholder="••••" inputmode="numeric">
+            <button class="unlock-btn" onclick="checkPassword()">افتحي قلبي ✨</button>
+            <div class="error-msg" id="errorMsg"></div>
+        </div>
+    </div>
+
+    <!-- ملف الصوت -->
+    <audio id="bgMusic" loop>
+        <source src="song.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="hearts-container" id="heartsContainer"></div>
+
+    <div class="container">
+        <!-- الهيدر + زرار الأغنية -->
+        <div class="card">
+            <h1 class="header-title">مازن & أريج ❤️</h1>
+            <p class="subtitle">مكان صغير معمول عشانك إنتِ وبس..</p>
+            <button class="music-btn" id="musicBtn" onclick="toggleMusic()">
+                <span>🎵</span> شغّلي أغنيتنا
+            </button>
+        </div>
+
+        <!-- العداد -->
+        <div class="card">
+            <div class="section-title">كل ثانية بتعدي وإحنا سوا بتحلو أكتر ✨</div>
+            <div class="timer-grid">
+                <div class="time-box">
+                    <span class="time-number" id="days">0</span>
+                    <span class="time-label">يوم</span>
+                </div>
+                <div class="time-box">
+                    <span class="time-number" id="hours">0</span>
+                    <span class="time-label">ساعة</span>
+                </div>
+                <div class="time-box">
+                    <span class="time-number" id="minutes">0</span>
+                    <span class="time-label">دقيقة</span>
+                </div>
+                <div class="time-box">
+                    <span class="time-number" id="seconds">0</span>
+                    <span class="time-label">ثانية</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- الرسالة الرومانسية -->
+        <div class="card">
+            <div class="highlight-quote">
+                "أن أكونَ لكِ السَّنَدَ والملجأ.. هذا هو وعدي ليكي دايماً"
+            </div>
+            <div class="message-text">
+                يا أريج، مفيش كلام يقدر يوصف قد إيه وجودك فرق في حياتي..
+                
+                إنتِ أول واحدة في حياتي تخاف عليا بالشكل ده، وأول واحدة حبيتها أوي كده لدرجة إني لو خيروني بين حياتي وبينك، أو حد جالي وقالي نقتلك بس أريج تعيش، هفديكي بحياتي من غير ما أفكر لحظة.
+                
+                بحبك يا أغلى حاجة عندي في الدنيا، وربنا يقدرني وأكون دايماً قد وعدي ليكي وأمانك وسندك طول العمر.
+            </div>
+        </div>
+
+        <!-- كروت افتحي لما -->
+        <div class="card">
+            <div class="section-title">افتحي الظرف اللي يناسب مودك دلوقتي 💌</div>
+            <div class="open-when-grid">
+                <button class="envelope-btn" onclick="openEnvelope(0)">🥺 لما تكوني مضايقة</button>
+                <button class="envelope-btn" onclick="openEnvelope(1)">💭 لما أوحشك</button>
+                <button class="envelope-btn" onclick="openEnvelope(2)">😤 لما نتخانق</button>
+                <button class="envelope-btn" onclick="openEnvelope(3)">🌙 قبل ما تنامي</button>
+            </div>
+            <div class="envelope-content" id="envelopeDisplay"></div>
+        </div>
+
+        <!-- كارت الخربشة (الوعد) -->
+        <div class="card">
+            <div class="section-title">امسحي الكارت بصابعك عشان تشوفي وعدي ليكي 🎁</div>
+            <div class="scratch-wrapper" id="scratchContainer">
+                <div class="scratch-secret">
+                    "أوعدك نفضل مجانين ونتهور في أي فكرة تيجي في بالنا، ومفيش حاجة هتوقفنا طول ما إحنا سوا ❤️🔥"
+                </div>
+                <canvas id="scratchCanvas"></canvas>
+            </div>
+        </div>
+
+        <!-- فقرة الهزار -->
+        <div class="card joke-box">
+            <div class="section-title">مفاوضات الجواز المستمرة 💍😂</div>
+            <div style="font-size: 1rem; line-height: 1.7; color: #ffe5ec;">
+                إنتِ بتقولي نتجوز وإحنا عندنا <strong>28 سنة</strong>.. وأنا بقولك نتجوز وإحنا عندنا <strong>21 سنة</strong>!
+                <br><br>
+                وعشان أنا ديمقراطي جداً، هنمشي كلامي طبعاً ومش هنستنى 10 سنين.. حضري نفسك بقى! ❤️
+            </div>
+        </div>
+
+        <!-- زرار ليه بحبك -->
+        <div class="card">
+            <div class="section-title">دوسي هنا عشان تعرفي ليه بحبك 👇</div>
+            <button class="reasons-btn" onclick="showNextReason()">ليه بحب أريج؟ ❤️</button>
+            <div class="reason-display" id="reasonDisplay">
+                دوسي على الزرار وهقولك..
+            </div>
+        </div>
+
+        <div class="footer">
+            معمول بكل حب من مازن لأريج • 2026
+        </div>
+    </div>
+
+    <script>
+        // 1. الباسورد (1211)
+        function checkPassword() {
+            const input = document.getElementById("passInput").value;
+            const error = document.getElementById("errorMsg");
+            if (input === "1211") {
+                document.getElementById("lockScreen").classList.add("unlocked");
+                // محاولة تشغيل الأغنية تلقائياً عند الفتح إن أمكن
+                const audio = document.getElementById("bgMusic");
+                audio.play().then(() => {
+                    document.getElementById("musicBtn").innerHTML = "<span>⏸️</span> وقّفي الأغنية";
+                }).catch(() => {});
+            } else {
+                error.innerText = "غلط يا قمر.. ركزي في تاريخنا (12/11) 😉";
+            }
+        }
+
+        document.getElementById("passInput").addEventListener("keypress", function(e) {
+            if (e.key === "Enter") checkPassword();
+        });
+
+        // 2. تشغيل وإيقاف الأغنية
+        function toggleMusic() {
+            const audio = document.getElementById("bgMusic");
+            const btn = document.getElementById("musicBtn");
+            if (audio.paused) {
+                audio.play().then(() => {
+                    btn.innerHTML = "<span>⏸️</span> وقّفي الأغنية";
+                }).catch(() => {
+                    alert("تأكد إن ملف الأغنية اسمه song.mp3 ومرفوع جنب ملف الموقع!");
+                });
+            } else {
+                audio.pause();
+                btn.innerHTML = "<span>🎵</span> شغّلي أغنيتنا";
+            }
+        }
+
+        // 3. عداد الوقت من 12 نوفمبر 2026 الساعة 3 العصر
+        const startDate = new Date("2026-11-12T15:00:00").getTime();
+        function updateTimer() {
+            const now = new Date().getTime();
+            const diff = now - startDate;
+            if (diff > 0) {
+                document.getElementById("days").innerText = Math.floor(diff / (1000 * 60 * 60 * 24));
+                document.getElementById("hours").innerText = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                document.getElementById("minutes").innerText = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                document.getElementById("seconds").innerText = Math.floor((diff % (1000 * 60)) / 1000);
+            }
+        }
+        setInterval(updateTimer, 1000);
+        updateTimer();
+
+        // 4. رسائل افتحي لما
+        const envelopes = [
+            "لو الدنيا مضايقاكي، افتكري إن مازن معاكي وفي ضهرك ومش هيسمح لحاجة تزعلك أبداً. كلميني فوراً وفضفضيلي مهما كان الوقت إيه ❤️🫂",
+            "لو وحشتك، فإنتِ في بالي كل ثانية والله.. ابعتيلي رسالة دلوقتي حالا عشان أنا كمان ميت من الشوق ليكي 💕",
+            "حتى لو اتخانقنا أو شدينا في الكلام، عمري ما هبطل أحبك ولا ههون عليا زعلك. حقك عليا يا ست البنات، يلا نتصالح 😂❤️",
+            "تصبحي على ألف خير يا أجمل حاجة حصلتلي في حياتي.. نامي وإنتِ مطمنة إن في قلب بيحبك وبيخاف عليكي أكتر من نفسه 🌙✨"
+        ];
+
+        function openEnvelope(index) {
+            const display = document.getElementById("envelopeDisplay");
+            display.style.display = "block";
+            display.innerText = envelopes[index];
+        }
+
+        // 5. كارت الخربشة (Canvas)
+        window.addEventListener("load", () => {
+            const canvas = document.getElementById("scratchCanvas");
+            const ctx = canvas.getContext("2d");
+            const wrapper = document.getElementById("scratchContainer");
+
+            canvas.width = wrapper.offsetWidth;
+            canvas.height = wrapper.offsetHeight;
+
+            // طبقة الخربشة
+            const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+            grad.addColorStop(0, "#ff758f");
+            grad.addColorStop(1, "#c9184a");
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "bold 18px Cairo";
+            ctx.textAlign = "center";
+            ctx.fillText("✨ امسحي هنا بصابعك ✨", canvas.width / 2, canvas.height / 2 + 6);
+
+            let isDrawing = false;
+
+            function scratch(x, y) {
+                ctx.globalCompositeOperation = "destination-out";
+                ctx.beginPath();
+                ctx.arc(x, y, 22, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            function getPos(e) {
+                const rect = canvas.getBoundingClientRect();
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                return {
+                    x: clientX - rect.left,
+                    y: clientY - rect.top
+                };
+            }
+
+            canvas.addEventListener("mousedown", (e) => { isDrawing = true; const p = getPos(e); scratch(p.x, p.y); });
+            canvas.addEventListener("mousemove", (e) => { if (!isDrawing) return; const p = getPos(e); scratch(p.x, p.y); });
+            window.addEventListener("mouseup", () => { isDrawing = false; });
+
+            canvas.addEventListener("touchstart", (e) => { isDrawing = true; const p = getPos(e); scratch(p.x, p.y); });
+            canvas.addEventListener("touchmove", (e) => { if (!isDrawing) return; e.preventDefault(); const p = getPos(e); scratch(p.x, p.y); }, { passive: false });
+            canvas.addEventListener("touchend", () => { isDrawing = false; });
+        });
+
+        // 6. أسباب الحب
+        const reasons = [
+            "عشان دمك خفيف وبتضحكيني من قلبي في أي وقت 😂❤️",
+            "عشان حنينة أوي وخوفك عليا بالدنيا وما فيها 🫂",
+            "عشان جدعة وبنت ناس ومتربية بجد 👑",
+            "عشان مش عندية وبتريحي قلبي دايماً 🌸",
+            "عشان فهماني من غير ما أتكلم وشبهي في كل حاجة 👩‍❤️‍👨",
+            "وأهم سبب.. إن إحنا الاتنين مجانين وممكن نعمل أي حاجة سوا! 🤪🔥",
+            "عشان إنتِ أريج.. وده لوحده كفاية ❤️"
+        ];
+
+        let currentIndex = 0;
+        function showNextReason() {
+            const display = document.getElementById("reasonDisplay");
+            display.innerText = reasons[currentIndex];
+            currentIndex = (currentIndex + 1) % reasons.length;
+        }
+
+        // 7. القلوب الطايرة
+        const heartsContainer = document.getElementById("heartsContainer");
+        const heartSymbols = ["❤️", "💖", "💕", "✨"];
+        setInterval(() => {
+            const heart = document.createElement("div");
+            heart.classList.add("floating-heart");
+            heart.innerText = heartSymbols[Math.floor(Math.random() * heartSymbols.length)];
+            heart.style.left = Math.random() * 100 + "vw";
+            heart.style.animationDuration = (Math.random() * 5 + 6) + "s";
+            heart.style.fontSize = (Math.random() * 12 + 14) + "px";
+            heartsContainer.appendChild(heart);
+            setTimeout(() => heart.remove(), 11000);
+        }, 600);
+    </script>
+</body>
+</html>
